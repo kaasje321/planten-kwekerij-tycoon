@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Planten Kwekerij Tycoon</title>
+    <style>
+        /* ==========================================================================
+           BASIS & CARTOON/COZY STIJL
+           ========================================================================== */
+        *, *::before, *::after { box-sizing: border-box; }
+        body {
+            font-family: 'Comic Sans MS', 'Chalkboard SE', sans-serif;
+            background: #fff9e6;
+            margin: 0; padding: 0; color: #4a2c11;
+        }
+        #bovenbalk {
+            background: #ff7675; color: white; padding: 15px 20px;
+            display: none; justify-content: space-between; align-items: center;
+            border-bottom: 4px solid #d63031;
+        }
+        .nav-groep { display: flex; gap: 10px; }
+        .nav-knop {
+            background: #fab1a0; color: #4a2c11; border: 2px solid #e17055;
+            padding: 10px 15px; border-radius: 12px; cursor: pointer; font-weight: bold;
+            font-family: inherit; transition: 0.2s;
+        }
+        .nav-knop.actieve-route { background: #00b894 !important; color: white; border-color: #00b894; }
+        .scherm { display: none; padding: 20px; min-height: 100vh; }
+        .scherm.actief { display: block; }
+
+        /* Knoppen Cartoon */
+        .knop {
+            background: #2ecc71; color: white; border: 3px solid #27ae60;
+            padding: 10px 20px; border-radius: 12px; cursor: pointer;
+            font-weight: bold; box-shadow: 0 4px 0 #27ae60; font-family: inherit;
+        }
+        .knop:disabled { background: #ffeaa7 !important; border-color: #cbd5e1 !important; color: #a1a1a1 !important; box-shadow: 0 4px 0 #cbd5e1 !important; cursor: not-allowed; }
+
+        /* Startscherm rassen */
+        .rassen-grid { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-top: 20px; }
+        .ras-optie {
+            padding: 15px; border: 3px solid #ffeaa7; border-radius: 15px;
+            background: white; cursor: pointer; transition: 0.2s; width: 200px; text-align: center;
+        }
+        .ras-optie.geselecteerd { border-color: #2ecc71; background: #e8f8f5; }
+
+        /* ==========================================================================
+           LAB & KAS STIJL (STRAK & FRIS)
+           ========================================================================== */
+        #scherm-lab { background: #e0f2f1; } 
+        #scherm-grotekas { background: #f4f1ea; } 
+
+        .lab-grid { display: grid; grid-template-columns: 1fr 350px; gap: 20px; }
+        .lab-kaart {
+            background: white; border: 2px solid #b2dfdb; border-radius: 12px;
+            padding: 15px; box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+            font-family: Arial, sans-serif; display: flex; flex-direction: column; gap: 8px;
+        }
+        .lab-kaart-header { display: flex; justify-content: space-between; font-size: 11px; color: #7f8c8d; }
+        .lab-kaart-naam { font-size: 18px; font-weight: bold; color: #2c3e50; }
+        .lab-visual-box, .kas-visual-box-modern {
+            background: #fdfefe; border: 1px dashed #bdc3c7; height: 100px;
+            display: flex; align-items: center; justify-content: center; border-radius: 8px; margin: 5px 0;
+        }
+        .vrucht-render { font-size: 45px; transition: transform 0.3s; }
+        .lab-status-box { font-size: 13px; background: #f5f6fa; padding: 8px; border-radius: 6px; }
+        .lab-knop {
+            width: 100%; padding: 6px; border: none; border-radius: 6px; color: white;
+            font-weight: bold; cursor: pointer; font-size: 13px; margin-top: 2px;
+        }
+        .lab-knop-blauw { background: #3498db; }
+        .lab-knop-oranje { background: #e67e22; }
+        .lab-knop-groen { background: #2ecc71; }
+        .lab-knop-rood { background: #e74c3c; }
+        .lab-knop:disabled { background: #bdc3c7; cursor: not-allowed; }
+
+        .lab-zaad-item { background: white; border: 1px solid #b2dfdb; padding: 10px; border-radius: 8px; margin-bottom: 10px; }
+        .lab-naam-input { width: 100%; padding: 5px; margin: 5px 0; border: 1px solid #ccc; border-radius: 4px; font-family: inherit; }
+
+        .kas-kaart-modern {
+            background: rgba(255, 255, 255, 0.85); border: 2px solid #cbd5e1;
+            border-radius: 14px; padding: 15px; backdrop-filter: blur(5px);
+            font-family: Arial, sans-serif; display: flex; flex-direction: column; gap: 8px;
+        }
+
+        /* ==========================================================================
+           DE LOKALE DORPSMARKT
+           ========================================================================== */
+        #scherm-markt { background: #f5eccd; padding: 0; }
+        .markt-luifel {
+            background: repeating-linear-gradient(45deg, #ff4d4d, #ff4d4d 30px, #ffffff 30px, #ffffff 60px);
+            height: 60px; width: 100%; border-bottom: 5px solid #cc0000;
+        }
+        .markt-titel-balk { text-align: center; padding: 10px; background: #fff8e7; border-bottom: 2px solid #8b5a2b; }
+        .markt-grid { display: grid; grid-template-columns: 380px 1fr; gap: 20px; padding: 20px; }
+        .houten-kraam {
+            background: #fff8e7; border: 5px solid #8b5a2b; border-radius: 15px;
+            padding: 15px; box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .klant-perkament {
+            background: #fffdf5; border: 2px dashed #bba38a; border-radius: 10px;
+            padding: 12px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;
+        }
+        .houten-kistje {
+            background: #f4a460; border: 3px solid #cd853f; border-radius: 12px;
+            padding: 15px; box-shadow: inset 0 0 15px #8b5a2b, 0 4px 8px rgba(0,0,0,0.1);
+            color: #3e2723; text-align: center; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+        }
+        .kistje-label { background: rgba(255,255,255,0.7); padding: 8px; border-radius: 6px; font-size: 12px; text-align: left; }
+        .kistje-verkoop-knoppen { display: flex; flex-direction: column; gap: 5px; }
+        .kistje-knop {
+            width: 100%; padding: 6px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 11px;
+        }
+        .kistje-knop-match { background: #2ecc71; color: white; }
+        .kistje-knop-bied { background: #ecf0f1; color: #2c3e50; border: 1px solid #bdc3c7; }
+
+        /* Progressiebalk */
+        .level-container { background: #e0f7fa; border: 2px solid #00acc1; padding: 5px 15px; border-radius: 10px; display: flex; align-items: center; gap: 10px; }
+        .xp-bar-bg { background: #b2ebf2; width: 120px; height: 12px; border-radius: 6px; overflow: hidden; position: relative; }
+        .xp-bar-fill { background: #00bcd4; height: 100%; width: 0%; transition: width 0.3s; }
+        #txt-xp-cijfers { position: absolute; width: 100%; text-align: center; font-size: 9px; color: #006064; font-weight: bold; line-height: 12px; }
+
+        /* Keuken & Shop */
+        .keuken-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        .ingredient-selectie { display: flex; flex-wrap: wrap; gap: 10px; margin: 15px 0; justify-content: center; }
+        .ing-check { padding: 10px; background: white; border: 2px solid #ccc; border-radius: 8px; cursor: pointer; }
+        .ing-check.gekozen { border-color: #2ecc71; background: #e8f8f5; }
+        .bar-container { background: #ddd; height: 25px; border-radius: 12px; overflow: hidden; margin: 15px 0; position: relative; }
+        .bar-fill { background: #2ecc71; height: 100%; width: 0%; }
+        .target-zone { position: absolute; background: rgba(46, 204, 113, 0.4); height: 100%; border-left: 2px solid #2ecc71; border-right: 2px solid #2ecc71; }
+        .indicator { position: absolute; background: #e74c3c; width: 6px; height: 100%; top: 0; }
+    </style>
+</head>
+<body>
+
+    <div id="bovenbalk">
+        <div style="display: flex; gap: 20px; align-items: center; font-weight: bold;">
+            <span id="txt-geld-display">💰 Kasgeld: €0.00</span>
+            <span id="txt-voorraad-display">📦 Magazijn: 0 stuks</span>
+            <div class="level-container">
+                <span id="txt-level-display">⭐ Level 1</span>
+                <div class="xp-bar-bg">
+                    <div class="xp-bar-fill" id="xp-bar-fill"></div>
+                    <div id="txt-xp-cijfers">0/100 XP</div>
+                </div>
+            </div>
+        </div>
+        <div class="nav-groep">
+            <button class="nav-knop" id="btn-naar-lab" onclick="switchScherm('lab')">🔬 Onderzoek Lab</button>
+            <button class="nav-knop" id="btn-naar-grotekas" onclick="switchScherm('grotekas')">🌳 Kweekkas (<span id="grote-kas-aantal">0</span>/<span id="grote-kas-max">5</span>)</button>
+            <button class="nav-knop" id="btn-naar-keuken" onclick="switchScherm('keuken')">🍳 Kook-Lab</button>
+            <button class="nav-knop" id="btn-naar-markt" onclick="switchScherm('markt')">🏪 Dorpsmarkt</button>
+            <button class="nav-knop" id="btn-naar-shop" onclick="switchScherm('shop')">🛒 Kwekerij Shop</button>
+        </div>
+    </div>
+
+    <div id="scherm-start" class="scherm actief" style="text-align: center; padding-top: 80px;">
+        <h1>🌱 Planten Kwekerij Tycoon 🌱</h1>
+        <p style="font-size: 18px;">Welkom! Kies met welke plantenfamilie je jouw imperium wilt starten:</p>
+        <br>
+        <div style="display: flex; justify-content: center; gap: 20px;">
+            <button class="knop" style="font-size: 20px; padding: 15px 30px;" onclick="kiesFamilie('aardbei')">🍓 Aardbeien</button>
+            <button class="knop" style="font-size: 20px; padding: 15px 30px; background:#9b59b6; border-color:#8e44ad;" onclick="kiesFamilie('ribes')">🍇 Bessen & Ribes</button>
+            <button class="knop" style="font-size: 20px; padding: 15px 30px; background:#2ecc71; border-color:#27ae60;" onclick="kiesFamilie('kruiden')">🌿 Munt & Kruiden</button>
+        </div>
+    </div>
+
+    <div id="scherm-gratis-kiezen" class="scherm" style="text-align: center; padding-top: 40px;">
+        <h2>🎁 Jouw Startpakket</h2>
+        <p>Kies **exact 2 rassen** om gratis mee te beginnen in je laboratorium:</p>
+        <div id="gratis-rassen-veld" class="rassen-grid"></div>
+        <br><br>
+        <button class="knop" id="btn-start-game" style="font-size: 20px; padding: 15px 40px;" disabled onclick="bevestigStartPlanten()">Start de Kwekerij! 🚀</button>
+    </div>
+
+    <div id="scherm-lab" class="scherm">
+        <h2 id="kas-titel" style="color: #00796b; margin-top: 0;">🔬 LAB</h2>
+        <p id="penseel-tekst" style="background: white; padding: 10px; border-radius: 8px; border: 1px solid #b2dfdb; font-weight: bold; color: #004d40;">🖌️ Penseel status: Schoon</p>
+        <div class="lab-grid">
+            <div id="kas-veld" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px; align-content: start;"></div>
+            <div class="houten-kraam" style="background: white; border-color: #b2dfdb; align-self: start;">
+                <h3 style="margin-top:0; color: #004d40; border-bottom: 2px solid #b2dfdb; padding-bottom: 5px;">🔬 Droogbank (Zaden)</h3>
+                <div id="zaadjes-veld"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="scherm-grotekas" class="scherm">
+        <h2>🌳 De Grote Kweekkas</h2>
+        <div id="grote-kas-status-balk" class="houten-kraam" style="background: rgba(255,255,255,0.8); border-color: #2ecc71; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
+            <span id="txt-water-timer" style="font-size: 18px; font-weight: bold;">⏳ Droogte over: 60s</span>
+            <button class="knop" id="btn-handmanip-water" onclick="geefGroteKasWater()">💧 Handmatig Water Geven</button>
+        </div>
+        <div id="grote-kas-veld" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px;"></div>
+    </div>
+
+    <div id="scherm-keuken" class="scherm">
+        <h2>🍳 Koken met Tinus</h2>
+        <div id="keuken-menu" class="keuken-grid">
+            <div class="houten-kraam" style="text-align: center;">
+                <div style="font-size: 50px;">🍯</div>
+                <h3>Ambachtelijke Jam</h3>
+                <p style="font-size:12px;">Maak heerlijke dikke jam.<br><b>Vereist:</b> 3 doosjes fruit.</p>
+                <button class="knop" onclick="openKeukenCraft('jam')">Start Keuken</button>
+            </div>
+            <div class="houten-kraam" style="text-align: center;">
+                <div style="font-size: 50px;">🥤</div>
+                <h3>Verse Smoothie</h3>
+                <p style="font-size:12px;">Pers fruit tot een gezonde drank.<br><b>Vereist:</b> 2 doosjes fruit.</p>
+                <button class="knop" onclick="openKeukenCraft('sap')">Start Keuken</button>
+            </div>
+            <div class="houten-kraam" style="text-align: center;">
+                <div style="font-size: 50px;">🍵</div>
+                <h3>Gedroogde Kruidenthee</h3>
+                <p style="font-size:12px;">Droog speciale muntsoorten.<br><b>Vereist:</b> 2 doosjes munt.</p>
+                <button class="knop" onclick="openKeukenCraft('thee')">Start Keuken</button>
+            </div>
+        </div>
+        <div id="keuken-werkbank" style="display:none; margin-top: 20px; text-align: center;" class="houten-kraam">
+            <div id="werkbank-inhoud"></div>
+            <br>
+            <button class="knop" style="background: #e74c3c; border-color: #c0392b;" onclick="annuleerKoken()">❌ Annuleren & Stoppen</button>
+        </div>
+    </div>
+
+    <div id="scherm-markt" class="scherm">
+        <div class="markt-luifel"></div>
+        <div class="markt-titel-balk">
+            <h2 style="margin:0; color:#5c3d2e;">🏪 De Lokale Dorpsmarkt 🏪</h2>
+            <p style="margin:5px 0 0 0; font-size:14px;">Verkoop je verse oogst rechtstreeks aan bezoekers!</p>
+        </div>
+        <div class="markt-grid">
+            <div class="houten-kraam">
+                <h3 style="text-align:center; margin-top:0; color:#5c3d2e; border-bottom: 2px solid #8b5a2b; padding-bottom:5px;">👥 KOOPGRACHTE BEZOEKERS</h3>
+                <div id="markt-klanten-veld"></div>
+            </div>
+            <div class="houten-kraam" style="background: #a0522d; border-color: #5c3d2e;">
+                <h3 style="text-align:center; margin-top:0; color: white; border-bottom: 2px solid #5c3d2e; padding-bottom:5px;">📦 JOUW MARKTSTALLING (VOORRAAD)</h3>
+                <div id="markt-voorraad-veld" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 15px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="scherm-shop" class="scherm">
+        <h2>🛒 Kwekerij Upgrades & Shop</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-bottom: 30px;">
+            <div class="houten-kraam" style="text-align: center;">
+                <h3>📐 Kas Uitbreiden</h3>
+                <p>Koop extra plekken in je Grote Kweekkas zodat je meer planten kwijt kunt.</p>
+                <button class="knop" onclick="koopUpgrade('ruimte')">Koop plek (€100.00)</button>
+            </div>
+            <div class="houten-kraam" style="text-align: center;">
+                <h3>🤖 Automatische Plukker</h3>
+                <p>Een handige robot die rijpe vruchten in de grote kas meteen oogst.</p>
+                <b id="status-plukker" style="color:red; display:block; margin:5px;">Status: Niet gekocht ❌</b>
+                <button class="knop" id="btn-shop-plukker" onclick="koopUpgrade('plukker')">Koop Robot (€500.00)</button>
+            </div>
+            <div class="houten-kraam" style="text-align: center;">
+                <h3>💧 Automatisch Watersysteem</h3>
+                <p>Zorgt dat de grote kweekkas nooit meer uitdroogt. Nooit meer handmatig water geven!</p>
+                <b id="status-watersysteem" style="color:red; display:block; margin:5px;">Status: Niet gekocht ❌</b>
+                <button class="knop" id="btn-shop-water" onclick="koopUpgrade('water')">Koop Systeem (€1000.00)</button>
+            </div>
+        </div>
+        <h2>🌱 Zaden- en Rasseninkoop</h2>
+        <div id="shop-planten-veld" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px;"></div>
+    </div>
+
+    <script>
+        // Game State
+        let geselecteerdeFamilie = "";
+        let tijdelijkeSelectieStartplanten = [];
+        let plantenKast = [];        
+        let groteKweekKas = [];       
+        let zadenBank = [];
+        let doosjesVoorraad = [];     
+        let kasGeld = 0.00;
+        let plantIdTeller = 0;
+        let stuifmeelVanPlant = null;
+
+        // Grote Kas Upgrades & Status
+        let groteKasMaxCapaciteit = 5;
+        let heeftAutoPlukker = false;
+        let heeftAutoWatersysteem = false;
+        let waterTimerSnooze = 60;   
+        let kasIsUitgedroogd = false;
+
+        // Kook-Lab State
+        let geselecteerdeIngredienten = [];
+        let kookInterval = null;
+        let minigameData = {};
+
+        // Level & Progressie State
+        let spelerXP = 0;
+        let spelerLevel = 1;
+        let xpNodigVoorVolgendLevel = 100;
+
+        // TIJDELIJKE TYPHULP: Slaat op welk input-veld we momenteel aan het bewerken zijn
+        let actiefTypVeldId = null;
+        let actiefTypVeldWaarde = "";
+
+        // Statistieken
+        let stats = {
+            totaalOogst: 0,
+            totaalZadenGeschraapt: 0,
+            totaalGerechtenGekookt: 0,
+            totaalVerkocht: 0,
+            mutantenGevonden: 0
+        };
+
+        const familiesDatabase = {
+            "aardbei": {
+                titel: "🍓 Aardbeien Kweekkas",
+                rassen: {
+                    "Bosaardbei": { kleur: "Donkerrood 🎈", smaak: "Wilde Bossmaak 🌲", formaat: "Miniatuur", emoji: "🍓", zeldzaamheid: "Normaal" },
+                    "Framberry": { kleur: "Donkerrood 🎈", smaak: "Frambooszoet 🍭", formaat: "Klein", emoji: "🍓", zeldzaamheid: "Speciaal" },
+                    "Pineberry": { kleur: "Spierwit met rode pitjes ⚪", smaak: "Ananasachtig 🍍", formaat: "Middelgroot", emoji: "⚪", zeldzaamheid: "Zeldzaam" },
+                    "Reuzen Aardbei": { kleur: "Helderrood 🔥", smaak: "Waterig Zoet 💧", formaat: "Gigantisch", emoji: "🍓", zeldzaamheid: "Speciaal" },
+                    "Bubbleberry": { kleur: "Vrolijk Roze 🌸", smaak: "Kauwgom-Smaak 🍬", formaat: "Middelgroot", emoji: "🍓", zeldzaamheid: "Zeldzaam" }
+                }
+            },
+            "ribes": {
+                titel: "🍇 Ribes & Bessen Kweekkas",
+                rassen: {
+                    "Gele Kruisbes": { kleur: "Goudgeel 🟡", smaak: "Zacht-Zuur 🍋", formaat: "Middelgroot", emoji: "🟡", zeldzaamheid: "Normaal" },
+                    "Rode Kruisbes": { kleur: "Wijnrood 🔴", smaak: "Honingzoet 🍯", formaat: "Middelgroot", emoji: "🔴", zeldzaamheid: "Speciaal" },
+                    "Groene Kruisbes": { kleur: "Lichtgroen 🟢", smaak: "Fris-Zuur 🍏", formaat: "Middelgroot", emoji: "🟢", zeldzaamheid: "Normaal" },
+                    "Witte Bes": { kleur: "Transparant Wit ⚪", smaak: "Heel Zoet 🧁", formaat: "Klein", emoji: "⚪", zeldzaamheid: "Zeldzaam" },
+                    "Zwarte Bes": { kleur: "Diep Paars 🟣", smaak: "Sterk Kruidig-Zuur 🪵", formaat: "Klein", emoji: "🟣", zeldzaamheid: "Speciaal" }
+                }
+            },
+            "kruiden": {
+                titel: "🌿 Munt & Kruiden Lab",
+                rassen: {
+                    "Pepermunt": { kleur: "Donkergroen 🟢", smaak: "Scherpe Menthol ❄️", formaat: "Middelgroot", emoji: "🌿", zeldzaamheid: "Normaal" },
+                    "Marokkaanse Munt": { kleur: "Heldergroen 🌱", smaak: "Zachte Thee-Munt 🍵", formaat: "Middelgroot", emoji: "🌱", zeldzaamheid: "Normaal" },
+                    "Aardbeimunt": { kleur: "Groen met rode gloed 🍁", smaak: "Fruitige Aardbeiengeur 🍓", formaat: "Klein", emoji: "🌿", zeldzaamheid: "Zeldzaam" },
+                    "Chocolademunt": { kleur: "Bruin-Groen 🟤", smaak: "Cacao met Mint 🍫", formaat: "Middelgroot", emoji: "🍁", zeldzaamheid: "Speciaal" },
+                    "Sinaasappelmunt": { kleur: "Paars-Groen Glanzend 🎆", smaak: "Citrus-Fris 🍊", formaat: "Groot", emoji: "🌿", zeldzaamheid: "Speciaal" }
+                }
+            }
+        };
+
+        function verdienXP(aantal) {
+            spelerXP += aantal;
+            if (spelerXP >= xpNodigVoorVolgendLevel) {
+                spelerXP -= xpNodigVoorVolgendLevel;
+                spelerLevel++;
+                xpNodigVoorVolgendLevel = Math.floor(xpNodigVoorVolgendLevel * 1.5);
+                
+                let ontgrendelBericht = "";
+                if (spelerLevel === 2) ontgrendelBericht = "\n🔓 Je kunt nu Zeldzame zaden muteren in het Lab!";
+                if (spelerLevel === 3) ontgrendelBericht = "\n🔓 Je hebt het Kook-Lab ontgrendeld! Je kunt nu Jam, Sap en Thee maken!";
+                
+                alert(`🎉 LEVEL UP! Je bent nu Level ${spelerLevel}! 🌟${ontgrendelBericht}`);
+            }
+        }
+
+        function switchScherm(schermNaam) {
+            if (schermNaam === 'keuken' && spelerLevel < 3) {
+                alert("🔒 Het Kook-Lab ontgrendelt pas vanaf Level 3! Kweek nog even door.");
+                return;
+            }
+
+            document.querySelectorAll('.scherm').forEach(s => s.classList.remove('actief'));
+            document.querySelectorAll('.nav-knop').forEach(k => k.classList.remove('actieve-route'));
+            
+            let target = document.getElementById(`scherm-${schermNaam}`);
+            if(target) target.classList.add('actief');
+            
+            let btn = document.getElementById(`btn-naar-${schermNaam}`);
+            if(btn) btn.classList.add('actieve-route');
+
+            clearInterval(kookInterval);
+            if(document.getElementById("keuken-menu")) document.getElementById("keuken-menu").style.display = "grid";
+            if(document.getElementById("keuken-werkbank")) document.getElementById("keuken-werkbank").style.display = "none";
+
+            // Reset typveld bij wisselen scherm
+            actiefTypVeldId = null;
+            actiefTypVeldWaarde = "";
+
+            updateScherm();
+        }
+
+        function kiesFamilie(familyKey) {
+            geselecteerdeFamilie = familyKey;
+            let database = familiesDatabase[familyKey];
+            
+            document.getElementById("scherm-start").classList.remove("actief");
+            document.getElementById("scherm-gratis-kiezen").classList.add("actief");
+            
+            let veld = document.getElementById("gratis-rassen-veld");
+            veld.innerHTML = "";
+            tijdelijkeSelectieStartplanten = [];
+            document.getElementById("btn-start-game").disabled = true;
+
+            Object.keys(database.rassen).forEach(rasNaam => {
+                let r = database.rassen[rasNaam];
+                let optieKaart = document.createElement("div");
+                optieKaart.className = "ras-optie";
+                optieKaart.id = "optie-" + rasNaam.replace(/\s+/g, '-');
+                optieKaart.innerHTML = `
+                    <div style="font-size:30px;">${r.emoji}</div>
+                    <strong style="font-size:14px; color:#d35400;">${rasNaam}</strong><br>
+                    <span style="font-size:12px; color:#4a2c11;"><br><b>Kleur:</b> ${r.kleur}<br><b>Smaak:</b> ${r.smaak}</span>
+                `;
+                optieKaart.onclick = () => selecteerStartplantFormat(rasNaam);
+                veld.appendChild(optieKaart);
+            });
+        }
+
+        function selecteerStartplantFormat(rasNaam) {
+            let index = tijdelijkeSelectieStartplanten.indexOf(rasNaam);
+            let safeId = "optie-" + rasNaam.replace(/\s+/g, '-');
+            let element = document.getElementById(safeId);
+
+            if (index > -1) {
+                tijdelijkeSelectieStartplanten.splice(index, 1);
+                if(element) element.classList.remove("geselecteerd");
+            } else {
+                if (tijdelijkeSelectieStartplanten.length < 2) {
+                    tijdelijkeSelectieStartplanten.push(rasNaam);
+                    if(element) element.classList.add("geselecteerd");
+                }
+            }
+            document.getElementById("btn-start-game").disabled = (tijdelijkeSelectieStartplanten.length !== 2);
+        }
+
+        function bevestigStartPlanten() {
+            let rassenBron = familiesDatabase[geselecteerdeFamilie].rassen;
+            if(document.getElementById("kas-titel")) {
+                document.getElementById("kas-titel").innerText = familiesDatabase[geselecteerdeFamilie].titel.toUpperCase();
+            }
+
+            tijdelijkeSelectieStartplanten.forEach(rasNaam => {
+                let r = rassenBron[rasNaam];
+                voegPlantToe(rasNaam, r.kleur, r.smaak, r.formaat, r.emoji, r.zeldzaamheid);
+            });
+
+            document.getElementById("scherm-gratis-kiezen").classList.remove("actief");
+            document.getElementById("bovenbalk").style.display = "flex";
+            
+            bouwPlantenShop();
+            genereerKlanten();
+            setInterval(gameTick, 1000);
+            switchScherm('lab');
+        }
+
+        function voegPlantToe(naam, kleur, smaak, formaat, emoji, zeldzaamheid) {
+            plantIdTeller++;
+            plantenKast.push({
+                id: plantIdTeller,
+                naam: naam, 
+                genen: { kleur: kleur, smaak: smaak, formaat: formaat, emoji: emoji, zeldzaamheid: zeldzaamheid || "Normaal" },
+                groei: 0,
+                heeftBloem: false,
+                isBestoven: false,
+                vaderGenen: null,
+                heeftAardbei: false,
+                aardbeiRijpheid: 0
+            });
+        }
+
+        function gameTick() {
+            if (heeftAutoWatersysteem) {
+                waterTimerSnooze = 60;
+                kasIsUitgedroogd = false;
+                if(document.getElementById("txt-water-timer")) document.getElementById("txt-water-timer").innerText = `⏳ Auto-Water: Actief ✅`;
+            } else {
+                if (waterTimerSnooze > 0) {
+                    waterTimerSnooze--;
+                    kasIsUitgedroogd = false;
+                    if(document.getElementById("txt-water-timer")) document.getElementById("txt-water-timer").innerText = `⏳ Droogte over: ${waterTimerSnooze}s`;
+                } else {
+                    kasIsUitgedroogd = true;
+                    if(document.getElementById("txt-water-timer")) document.getElementById("txt-water-timer").innerText = `🚨 Grote Kas heeft DORST!`;
+                }
+            }
+
+            plantenKast.forEach(plant => {
+                if (plant.groei < 100) {
+                    plant.groei += 10; 
+                    if (plant.groei >= 100) {
+                        plant.groei = 100;
+                        if (!plant.isBestoven && !plant.heeftAardbei) plant.heeftBloem = true;
+                    }
+                }
+                if (plant.isBestoven && !plant.heeftAardbei) {
+                    plant.aardbeiRijpheid += 20;
+                    if (plant.aardbeiRijpheid >= 100) {
+                        plant.aardbeiRijpheid = 100;
+                        plant.heeftAardbei = true;
+                    }
+                }
+            });
+
+            if (!kasIsUitgedroogd) {
+                groteKweekKas.forEach(plant => {
+                    if (!plant.heeftAardbei) {
+                        plant.aardbeiRijpheid += 10;
+                        if (plant.aardbeiRijpheid >= 100) {
+                            plant.aardbeiRijpheid = 100;
+                            plant.heeftAardbei = true; 
+                        }
+                    }
+                    if (plant.heeftAardbei && heeftAutoPlukker) {
+                        plukVruchtGroteKas(plant.id);
+                    }
+                });
+            }
+
+            zadenBank.forEach(zaad => {
+                if (zaad.status === "Drogen" && zaad.droogTijd > 0) {
+                    zaad.droogTijd--;
+                    if (zaad.droogTijd === 0) zaad.status = "Klaar om te zaaien";
+                }
+            });
+
+            if (Math.random() < 0.03) genereerKlanten();
+            updateScherm();
+        }
+
+        function geefGroteKasWater() {
+            waterTimerSnooze = 60;
+            kasIsUitgedroogd = false;
+            updateScherm();
+        }
+
+        function verwijderPlant(id, kasType) {
+            let bevestig = confirm("Weet je zeker dat je deze plant permanent wilt weggooien?");
+            if (!bevestig) return;
+
+            if (kasType === 'lab') {
+                plantenKast = plantenKast.filter(p => p.id !== id);
+            } else if (kasType === 'grotekas') {
+                groteKweekKas = groteKweekKas.filter(p => p.id !== id);
+            }
+            updateScherm();
+        }
+
+        function koopUpgrade(type) {
+            if (type === 'ruimte') {
+                if (kasGeld >= 100) {
+                    kasGeld -= 100;
+                    groteKasMaxCapaciteit += 1;
+                    alert(`📐 Grote Kas uitgebreid naar ${groteKasMaxCapaciteit} plekken!`);
+                } else { alert("❌ Kost €100.00."); }
+            } 
+            else if (type === 'plukker') {
+                if (heeftAutoPlukker) return;
+                if (kasGeld >= 500) {
+                    kasGeld -= 500;
+                    heeftAutoPlukker = true;
+                    document.getElementById("status-plukker").innerText = "Status: Actief ✅";
+                    document.getElementById("status-plukker").style.color = "#2ecc71";
+                    document.getElementById("btn-shop-plukker").disabled = true;
+                    alert("🤖 Automatische Plukker geactiveerd!");
+                } else { alert("❌ Kost €500.00."); }
+            } 
+            else if (type === 'water') {
+                if (heeftAutoWatersysteem) return;
+                if (kasGeld >= 1000) {
+                    kasGeld -= 1000;
+                    heeftAutoWatersysteem = true;
+                    document.getElementById("status-watersysteem").innerText = "Status: Actief ✅";
+                    document.getElementById("status-watersysteem").style.color = "#2ecc71";
+                    document.getElementById("btn-shop-water").disabled = true;
+                    document.getElementById("btn-handmanip-water").disabled = true;
+                    alert("💧 Automatisch Watersysteem draait!");
+                } else { alert("❌ Kost €1000.00."); }
+            }
+            updateScherm();
+        }
+
+        function bouwPlantenShop() {
+            let shopVeld = document.getElementById("shop-planten-veld");
+            if (!shopVeld) return;
+            shopVeld.innerHTML = "";
+
+            let rassen = familiesDatabase[geselecteerdeFamilie].rassen;
+            Object.keys(rassen).forEach(rasNaam => {
+                let r = rassen[rasNaam];
+                let kaart = document.createElement("div");
+                kaart.className = "houten-kraam";
+                kaart.style.textAlign = "center";
+                kaart.innerHTML = `
+                    <span style="font-size:40px;">${r.emoji}</span>
+                    <h3>${rasNaam}</h3>
+                    <p style="font-size:12px; color:#4a2c11;">Kleur: ${r.kleur}<br>Smaak: ${r.smaak}</p>
+                    <button class="knop" onclick="koopPlant('${rasNaam}')">Koop voor €50.00</button>
+                `;
+                shopVeld.appendChild(kaart);
+            });
+        }
+
+        function koopPlant(rasNaam) {
+            if (kasGeld >= 50) {
+                if (plantenKast.length >= 30) { alert("Je lab zit vol!"); return; }
+                kasGeld -= 50;
+                let r = familiesDatabase[geselecteerdeFamilie].rassen[rasNaam];
+                voegPlantToe(rasNaam, r.kleur, r.smaak, r.formaat, r.emoji, r.zeldzaamheid);
+                alert(`🛒 '${rasNaam}' toegevoegd aan Lab!`);
+                updateScherm();
+            } else { alert("❌ Je hebt €50.00 nodig."); }
+        }
+
+        function gebruikPenseel(id) {
+            let plant = plantenKast.find(p => p.id === id);
+            if (!plant || !plant.heeftBloem) return;
+
+            if (!stuifmeelVanPlant) {
+                stuifmeelVanPlant = plant;
+                document.getElementById("penseel-tekst").innerText = `🖌️ Penseel bevat stuifmeel van: Plant #${plant.id} (${plant.naam})`;
+            } else {
+                if (stuifmeelVanPlant.id === plant.id) return;
+                plant.isBestoven = true;
+                plant.vaderGenen = { ...stuifmeelVanPlant.genen, oudernaam: stuifmeelVanPlant.naam };
+                plant.heeftBloem = false; 
+                stuifmeelVanPlant = null;
+                document.getElementById("penseel-tekst").innerText = "🖌️ Penseel status: Schoon (Klik op een bloeiende plant)";
+            }
+            updateScherm();
+        }
+
+        function schraapZaadjes(id) {
+            let plant = plantenKast.find(p => p.id === id);
+            if (!plant || !plant.heeftAardbei) return;
+
+            let mGen = plant.genen;      
+            let vGen = plant.vaderGenen || plant.genen; 
+
+            let nieuwKleur = Math.random() < 0.5 ? mGen.kleur : vGen.kleur;
+            let nieuwSmaak = Math.random() < 0.5 ? vGen.smaak : mGen.smaak;
+            let nieuwFormaat = Math.random() < 0.5 ? mGen.formaat : vGen.formaat;
+            let nieuwEmoji = Math.random() < 0.5 ? mGen.emoji : vGen.emoji;
+            let zeldzaam = "Normaal";
+
+            let RNG = Math.random(); 
+
+            if (RNG < 0.12 && spelerLevel >= 2) { 
+                zeldzaam = "Legendarische Mutant 🔮";
+                stats.mutantenGevonden++;
+                const rareSmaken = ["Suikerspin-zoet 🍧", "Energy-smaak ⚡", "Kauwgom-Smaak 🍬"];
+                nieuwSmaak = rareSmaken[Math.floor(Math.random() * rareSmaken.length)];
+                
+                if (geselecteerdeFamilie === "aardbei") { nieuwKleur = "Neon Fuchsia 🎆"; nieuwEmoji = "🔮"; }
+                else if (geselecteerdeFamilie === "ribes") { nieuwKleur = "Glow Blauw 🌌"; nieuwEmoji = "🔵"; }
+                else { nieuwKleur = "Zilver Holografisch ❄️"; nieuwEmoji = "❄️"; }
+            } 
+            else if (RNG >= 0.12 && RNG < 0.35) {
+                zeldzaam = "Zeldzaam ✨";
+                if (geselecteerdeFamilie === "aardbei") { nieuwSmaak = "Honingzoet 🍯"; } 
+                else if (geselecteerdeFamilie === "ribes") { nieuwSmaak = "Heel Zoet 🧁"; } 
+                else { nieuwSmaak = "Fruitige Aardbeiengeur 🍓"; }
+                if(Math.random() < 0.5) nieuwKleur = "Goud-Glanzend ⭐";
+            }
+
+            zadenBank.push({
+                id: zadenBank.length + 1,
+                genen: { kleur: nieuwKleur, smaak: nieuwSmaak, formaat: nieuwFormaat, emoji: nieuwEmoji, zeldzaamheid: zeldzaam },
+                status: "Drogen",
+                droogTijd: 6
+            });
+
+            stats.totaalZadenGeschraapt++;
+            verdienXP(15);
+
+            plant.heeftAardbei = false; plant.isBestoven = false; plant.aardbeiRijpheid = 0; plant.heeftBloem = true;
+            updateScherm();
+        }
+
+        function plantZaadje(id) {
+            let index = zadenBank.findIndex(z => z.id === id);
+            if (index === -1 || zadenBank[index].status !== "Klaar om te zaaien") return;
+
+            let zaad = zadenBank[index];
+            let deNaam = "";
+            
+            // Als dit veld actief was, pakken we de opgeslagen live-waarde, anders uit de DOM
+            if (actiefTypVeldId === `input-naam-${id}`) {
+                deNaam = actiefTypVeldWaarde.trim();
+            } else {
+                let inputVeld = document.getElementById(`input-naam-${id}`);
+                deNaam = inputVeld ? inputVeld.value.trim() : "";
+            }
+
+            if (deNaam === "") deNaam = `F1 Hybride #${zaad.id}`;
+
+            voegPlantToe(deNaam, zaad.genen.kleur, zaad.genen.smaak, zaad.genen.formaat, zaad.genen.emoji, zaad.genen.zeldzaamheid);
+            zadenBank.splice(index, 1);
+            
+            // Reset focus status
+            actiefTypVeldId = null;
+            actiefTypVeldWaarde = "";
+            
+            updateScherm();
+        }
+
+        function verhuisNaarGroteKas(id) {
+            if (groteKweekKas.length >= groteKasMaxCapaciteit) {
+                alert(`🚨 Grote kas zit vol! Breid hem uit in de shop.`);
+                return;
+            }
+            
+            let index = plantenKast.findIndex(p => p.id === id);
+            if (index === -1) return;
+
+            let plant = plantenKast.splice(index, 1)[0];
+            plant.groei = 100; plant.heeftBloem = false; plant.isBestoven = false; plant.heeftAardbei = false; plant.aardbeiRijpheid = 0;
+
+            groteKweekKas.push(plant);
+            updateScherm();
+        }
+
+        function plukVruchtGroteKas(id) {
+            let plant = groteKweekKas.find(p => p.id === id);
+            if (!plant || !plant.heeftAardbei) return;
+
+            doosjesVoorraad.push({
+                id: Date.now() + Math.random(),
+                naam: plant.naam, 
+                type: geselecteerdeFamilie, 
+                genen: { 
+                    kleur: plant.genen.kleur, 
+                    smaak: plant.genen.smaak, 
+                    formaat: plant.genen.formaat, 
+                    emoji: plant.genen.emoji, 
+                    zeldzaamheid: plant.genen.zeldzaamheid 
+                }
+            });
+
+            stats.totaalOogst++;
+            verdienXP(10);
+
+            plant.heeftAardbei = false;
+            plant.aardbeiRijpheid = 0;
+            updateScherm();
+        }
+
+        function openKeukenCraft(type) {
+            let wb = document.getElementById("werkbank-inhoud");
+            if(!wb) return;
+            document.getElementById("keuken-menu").style.display = "none";
+            document.getElementById("keuken-werkbank").style.display = "block";
+            
+            geselecteerdeIngredienten = [];
+            clearInterval(kookInterval);
+            wb.innerHTML = "";
+
+            if ((type === 'jam' || type === 'sap') && geselecteerdeFamilie === 'kruiden') {
+                wb.innerHTML = `<h3>❌ Mislukt</h3><p>Met Kruiden kun je geen Jam of Sap persen! Switch naar Aardbeien or Bessen.</p>`;
+                return;
+            }
+            if (type === 'thee' && geselecteerdeFamilie !== 'kruiden') {
+                wb.innerHTML = `<h3>❌ Mislukt</h3><p>Thee drogen kan alleen met de Kruiden/Munt-familie!</p>`;
+                return;
+            }
+
+            let benodigdAantal = type === 'jam' ? 3 : 2;
+            let bruikbareDoosjes = doosjesVoorraad.filter(d => d.type === geselecteerdeFamilie);
+
+            if (bruikbareDoosjes.length < benodigdAantal) {
+                wb.innerHTML = `<h3>⚠️ Te weinig doosjes</h3><p>Je hebt minstens ${benodigdAantal} doosjes nodig. Je hebt er nu maar ${bruikbareDoosjes.length}.</p>`;
+                return;
+            }
+
+            let html = `<h3>Selecteer ${benodigdAantal} ingrediënten:</h3><div class="ingredient-selectie">`;
+            bruikbareDoosjes.forEach(d => {
+                html += `<div class="ing-check" id="ing-${d.id.toString().replace('.','')}" onclick="toggleKeukenInp(${d.id}, ${benodigdAantal})">${d.genen.emoji} ${d.naam} (<small>${d.genen.smaak}</small>)</div>`;
+            });
+            html += `</div><button class="knop" id="btn-keuken-start-game" disabled onclick="startMinigame('${type}')">Start Bereiding!</button>`;
+            wb.innerHTML = html;
+        }
+
+        function toggleKeukenInp(id, max) {
+            let idx = geselecteerdeIngredienten.indexOf(id);
+            let safeId = `ing-${id.toString().replace('.','')}`;
+            let el = document.getElementById(safeId);
+            
+            if (idx > -1) {
+                geselecteerdeIngredienten.splice(idx, 1);
+                if(el) el.classList.remove("gekozen");
+            } else {
+                if (geselecteerdeIngredienten.length < max) {
+                    geselecteerdeIngredienten.push(id);
+                    if(el) el.classList.add("gekozen");
+                }
+            }
+            document.getElementById("btn-keuken-start-game").disabled = (geselecteerdeIngredienten.length !== max);
+        }
+
+        function annuleerKoken() {
+            clearInterval(kookInterval);
+            document.getElementById("keuken-menu").style.display = "grid";
+            document.getElementById("keuken-werkbank").style.display = "none";
+        }
+
+        function startMinigame(type) {
+            let wb = document.getElementById("werkbank-inhoud");
+            if(!wb) return;
+            wb.innerHTML = "";
+
+            let gekozenItems = doosjesVoorraad.filter(d => geselecteerdeIngredienten.includes(d.id));
+            let smaken = gekozenItems.map(d => d.genen.smaak);
+            let uniekeSmaken = [...new Set(smaken)];
+            let eindSmaak = uniekeSmaken.length === 1 ? uniekeSmaken[0] : "Mix Vruchten";
+            let isLegendary = gekozenItems.some(d => d.genen.zeldzaamheid.includes("Mutant"));
+
+            if (type === 'jam') {
+                minigameData = { tikken: 0, nodig: 20, smaak: eindSmaak + " Jam", legendary: isLegendary };
+                wb.innerHTML = `
+                    <h3>Pan Kookfase</h3>
+                    <p>Klik heel snel achter elkaar om de deksel op de pan te houden!</p>
+                    <div class="bar-container"><div class="bar-fill" id="jam-bar" style="width: 0%;"></div></div>
+                    <button class="knop" style="padding:12px;" onclick="tikJamDeksel()">🔨 TIK OP DE DEKSEL!</button>
+                `;
+                kookInterval = setInterval(() => {
+                    if (minigameData.tikken > 0) {
+                        minigameData.tikken -= 0.5; 
+                        if(document.getElementById("jam-bar")) document.getElementById("jam-bar").style.width = (minigameData.tikken / minigameData.nodig * 100) + "%";
+                    }
+                }, 100);
+
+            } else if (type === 'sap') {
+                minigameData = { positie: 0, score: 0, smaak: eindSmaak + " Smoothie", legendary: isLegendary, vasthouden: false };
+                wb.innerHTML = `
+                    <h3>Smoothie Pers</h3>
+                    <p>Hou de knop ingedrukt om de naald te sturen. Blijf in de groene zone!</p>
+                    <div class="bar-container">
+                        <div class="target-zone" style="left: 40%; width: 20%;"></div>
+                        <div class="indicator" id="sap-indicator" style="left: 0%;"></div>
+                    </div>
+                    <button class="knop" style="padding:12px;" onmousedown="minigameData.vasthouden = true" onmouseup="minigameData.vasthouden = false" ontouchstart="minigameData.vasthouden = true" ontouchend="minigameData.vasthouden = false">🕹️ DRUK IN</button>
+                    <p>Score: <span id="sap-score">0</span>/100</p>
+                `;
+                kookInterval = setInterval(() => {
+                    if (minigameData.vasthouden) minigameData.positie += 6; else minigameData.positie -= 4;
+                    if(minigameData.positie < 0) minigameData.positie = 0; if(minigameData.positie > 100) minigameData.positie = 100;
+
+                    let ind = document.getElementById("sap-indicator");
+                    if (ind) ind.style.left = minigameData.positie + "%";
+
+                    if (minigameData.positie >= 40 && minigameData.positie <= 60) {
+                        minigameData.score += 2;
+                        if(document.getElementById("sap-score")) document.getElementById("sap-score").innerText = Math.floor(minigameData.score);
+                    }
+                    if (minigameData.score >= 100) finishKeukenGerecht(minigameData.smaak, "Smoothie", minigameData.legendary, 45);
+                }, 50);
+
+            } else if (type === 'thee') {
+                minigameData = { droogte: 0, smaak: eindSmaak + " Thee", legendary: isLegendary, drukt: false };
+                wb.innerHTML = `
+                    <h3>Kruiden Droogmachine</h3>
+                    <p>Hou ingedrukt tot 95%. Laat los voor de 100% of de boel verbrandt!</p>
+                    <div class="bar-container"><div class="bar-fill" id="thee-bar" style="width: 0%; background: #2ecc71;"></div></div>
+                    <button class="knop" style="padding:12px;" onmousedown="minigameData.drukt = true" onmouseup="minigameData.drukt = false" ontouchstart="minigameData.drukt = true" ontouchend="minigameData.drukt = false">🔥 DROGER AAN</button>
+                `;
+                kookInterval = setInterval(() => {
+                    if (minigameData.drukt) {
+                        minigameData.droogte += 4;
+                        if (minigameData.droogte > 100) {
+                            clearInterval(kookInterval);
+                            alert("🚨 Jammer! De thee is verbrand tot as! 🔥");
+                            verwijderGekookteIngredienten();
+                            annuleerKoken();
+                            return;
+                        }
+                    } else { if(minigameData.droogte > 0) minigameData.droogte -= 1; }
+
+                    let bar = document.getElementById("thee-bar");
+                    if (bar) {
+                        bar.style.width = minigameData.droogte + "%";
+                        bar.style.background = minigameData.droogte > 85 ? "#e74c3c" : "#2ecc71";
+                    }
+                    if (minigameData.droogte >= 95 && !minigameData.drukt) finishKeukenGerecht(minigameData.smaak, "Thee", minigameData.legendary, 50);
+                }, 100);
+            }
+        }
+
+        function tikJamDeksel() {
+            minigameData.tikken += 2.5;
+            if(document.getElementById("jam-bar")) document.getElementById("jam-bar").style.width = (minigameData.tikken / minigameData.nodig * 100) + "%";
+            if (minigameData.tikken >= minigameData.nodig) finishKeukenGerecht(minigameData.smaak, "Jam", minigameData.legendary, 60);
+        }
+
+        function verwijderGekookteIngredienten() {
+            doosjesVoorraad = doosjesVoorraad.filter(d => !geselecteerdeIngredienten.includes(d.id));
+        }
+
+        function finishKeukenGerecht(smaakNaam, productType, isLegendary, basisPrijs) {
+            clearInterval(kookInterval);
+            verwijderGekookteIngredienten();
+
+            let emoji = productType === 'Jam' ? "🍯" : (productType === 'Smoothie' ? "🥤" : "🍵");
+            let finalePrijs = isLegendary ? basisPrijs * 2.5 : basisPrijs;
+
+            doosjesVoorraad.push({
+                id: Date.now() + Math.random(),
+                naam: `Luxe ${productType}`,
+                type: geselecteerdeFamilie,
+                genen: {
+                    kleur: isLegendary ? "Goud-Glanzend ⭐" : "Ambachtelijk ✨",
+                    smaak: smaakNaam,
+                    formaat: "Glas",
+                    emoji: emoji,
+                    zeldzaamheid: isLegendary ? "Legendarische Keuken-Creatie 🔮" : "Ambachtelijk Product ✨"
+                }
+            });
+
+            stats.totaalGerechtenGekookt++;
+            verdienXP(40);
+            alert(`🎉 Geslaagd! Je hebt ${productType} (${smaakNaam}) gemaakt!`);
+            annuleerKoken();
+            updateScherm();
+        }
+
+        let marktKlanten = [];
+        function genereerKlanten() {
+            const types = ["👨‍🍳 Chefkok", "👵 Oma Geertruida", "👧 Kieskeurig Kind", "Hipster Peter", "🧬 Wetenschapper"];
+            let huidigeFamilie = geselecteerdeFamilie || "aardbei"; 
+            let eisenPool = [];
+
+            if (huidigeFamilie === "aardbei") {
+                eisenPool = [
+                    { eisch: "Wilde Bossmaak", prijs: 20, text: "Ik zoek die echte wilde bossmaak!" },
+                    { eisch: "Frambooszoet", prijs: 25, text: "Heeft er iemand zoete Framberry's?" },
+                    { eisch: "Ananasachtig", prijs: 35, text: "Ik doe onderzoek naar Pineberries!" },
+                    { eisch: "Waterig Zoet", prijs: 15, text: "Gewone zoete aardbeien gezocht." },
+                    { eisch: "Kauwgom-Smaak", prijs: 40, text: "Mijn kinderen willen Bubbleberries proeven!" }
+                ];
+            } else if (huidigeFamilie === "ribes") {
+                eisenPool = [
+                    { eisch: "Zacht-Zuur", prijs: 16, text: "Lekker zacht-zure bessen gezocht." },
+                    { eisch: "Honingzoet", prijs: 24, text: "Ik wil die zoete rode kruisbessen!" },
+                    { eisch: "Fris-Zuur", prijs: 15, text: "Heb je frisse kruisbessen voor een taart?" }
+                ];
+            } else {
+                eisenPool = [
+                    { eisch: "Scherpe Menthol", prijs: 15, text: "Ik zoek ouderwetse pepermunt." },
+                    { eisch: "Cacao met Mint", prijs: 25, text: "Chocolademunt gevraagd voor desserts!" },
+                    { eisch: "Fruitige Aardbeiengeur", prijs: 28, text: "Ik wil die unieke aardbeimunt proberen." }
+                ];
+            }
+
+            marktKlanten = [];
+            for (let i = 0; i < 3; i++) {
+                let randomEisen = eisenPool[Math.floor(Math.random() * eisenPool.length)];
+                marktKlanten.push({ 
+                    id: i + 1, 
+                    type: types[Math.floor(Math.random() * types.length)], 
+                    eisen: randomEisen,
+                    text: randomEisen.text
+                });
+            }
+        }
+
+        function verkoopDoosje(doosjeId, klantId) {
+            let dIndex = doosjesVoorraad.findIndex(d => d.id === doosjeId);
+            let klant = marktKlanten.find(k => k.id === klantId);
+            if (dIndex === -1 || !klant) return;
+
+            let doosje = doosjesVoorraad[dIndex];
+            
+            let match = (
+                doosje.genen.smaak.includes(klant.eisen.eisch) || 
+                klant.eisen.eisch.includes(doosje.genen.smaak) ||
+                doosje.genen.zeldzaamheid.includes("Mutant") || 
+                doosje.genen.zeldzaamheid.includes("Ambachtelijk") ||
+                doosje.genen.zeldzaamheid.includes("Creatie")
+            );
+
+            if (match) {
+                let opbrengst = klant.eisen.prijs;
+                if (doosje.genen.zeldzaamheid.includes("Mutant") || doosje.genen.zeldzaamheid.includes("Creatie")) opbrengst += 30;
+                else if (doosje.genen.zeldzaamheid.includes("Ambachtelijk")) opbrengst += 25;
+                
+                kasGeld += opbrengst;
+                doosjesVoorraad.splice(dIndex, 1);
+                stats.totaalVerkocht++;
+                verdienXP(20);
+                
+                alert(`🎉 Verkocht! Je verdient €${opbrengst.toFixed(2)}! (+20 XP)`);
+            } else {
+                alert(`❌ De klant weigert. Smaak komt niet overeen met: "${klant.eisen.eisch}".`);
+            }
+            updateScherm();
+        }
+
+        function updateScherm() {
+            if(document.getElementById("txt-geld-display")) document.getElementById("txt-geld-display").innerText = `💰 Kasgeld: €${kasGeld.toFixed(2)}`;
+            if(document.getElementById("txt-voorraad-display")) document.getElementById("txt-voorraad-display").innerText = `📦 Magazijn: ${doosjesVoorraad.length} stuks`;
+            if(document.getElementById("grote-kas-aantal")) document.getElementById("grote-kas-aantal").innerText = groteKweekKas.length;
+            if(document.getElementById("grote-kas-max")) document.getElementById("grote-kas-max").innerText = groteKasMaxCapaciteit;
+
+            if(document.getElementById("txt-level-display")) document.getElementById("txt-level-display").innerText = `⭐ Level ${spelerLevel}`;
+            if(document.getElementById("txt-xp-cijfers")) document.getElementById("txt-xp-cijfers").innerText = `${spelerXP}/${xpNodigVoorVolgendLevel} XP`;
+            let procentXP = (spelerXP / xpNodigVoorVolgendLevel) * 100;
+            if(document.getElementById("xp-bar-fill")) document.getElementById("xp-bar-fill").style.width = procentXP + "%";
+
+            let kasVeld = document.getElementById("kas-veld");
+            if (kasVeld) {
+                // Sla de getypte teksten even op VOORDAT de HTML ververst wordt, tenzij we er live in typen
+                let getypteTeksten = {};
+                zadenBank.forEach(z => { 
+                    let veldId = `input-naam-${z.id}`;
+                    if (actiefTypVeldId === veldId) {
+                        getypteTeksten[z.id] = actiefTypVeldWaarde;
+                    } else {
+                        let inp = document.getElementById(veldId); 
+                        if (inp) getypteTeksten[z.id] = inp.value; 
+                    }
+                });
+
+                kasVeld.innerHTML = "";
+                plantenKast.forEach(plant => {
+                    let statusTekst = `Groei: ${plant.groei}%`; let visualEmoji = "🌱"; let visualScale = "scale(0.4)";
+                    if (plant.groei >= 100) {
+                        visualScale = "scale(0.9)";
+                        if (plant.heeftAardbei) {
+                            visualEmoji = plant.genen.emoji; statusTekst = "💥 VRUCHT IS RIJP!";
+                            if (plant.genen.formaat && plant.genen.formaat.includes("Miniatuur")) visualScale = "scale(0.7)";
+                            if (plant.genen.formaat && plant.genen.formaat.includes("Gigantisch")) visualScale = "scale(1.4)";
+                        } else if (plant.isBestoven) {
+                            visualEmoji = "🍏"; statusTekst = `Vrucht groeit (${plant.aardbeiRijpheid}%)`;
+                            visualScale = `scale(${0.5 + (plant.aardbeiRijpheid / 200)})`;
+                        } else if (plant.heeftBloem) { visualEmoji = "🌸"; statusTekst = "🌸 Bloeit"; }
+                    }
+
+                    let kaart = document.createElement("div");
+                    kaart.className = `lab-kaart`;
+                    kaart.innerHTML = `
+                        <div class="lab-kaart-header"><span>PLANT #${plant.id}</span><b style="color: #00796b;">✨ ${plant.genen.zeldzaamheid}</b></div>
+                        <div class="lab-kaart-naam">${plant.naam}</div>
+                        <div class="lab-visual-box"><div class="vrucht-render" style="transform: ${visualScale};">${visualEmoji}</div></div>
+                        <div class="lab-status-box">
+                            <b>Status:</b> ${statusTekst}<br>
+                            <span>🎨 <b>Kleur:</b> ${plant.genen.kleur}</span><br>
+                            <span>👅 <b>Smaak:</b> ${plant.genen.smaak}</span>
+                        </div>
+                        <button class="lab-knop lab-knop-blauw" ${!plant.heeftBloem ? 'disabled' : ''} onclick="gebruikPenseel(${plant.id})">💡 Stuifmeel</button>
+                        <button class="lab-knop lab-knop-oranje" ${!plant.heeftAardbei ? 'disabled' : ''} onclick="schraapZaadjes(${plant.id})">🔪 Zaadjes</button>
+                        <button class="lab-knop lab-knop-groen" onclick="verhuisNaarGroteKas(${plant.id})">➡️ Grote Kas</button>
+                        <button class="lab-knop lab-knop-rood" style="padding:4px; font-size:11px;" onclick="verwijderPlant(${plant.id}, 'lab')">🗑️ Weggooien</button>
+                    `;
+                    kasVeld.appendChild(kaart);
+                });
+
+                let zaadjesVeld = document.getElementById("zaadjes-veld");
+                if(zaadjesVeld) {
+                    zaadjesVeld.innerHTML = "";
+                    zadenBank.forEach(zaad => {
+                        let isKlaar = (zaad.status !== "Drogen");
+                        let item = document.createElement("div");
+                        let veldId = `input-naam-${zaad.id}`;
+                        item.className = "lab-zaad-item";
+                        item.innerHTML = `
+                            <div>
+                                <strong>🔬 Zaad #${zaad.id}</strong> <small style="color:#00796b;">(${zaad.genen.zeldzaamheid})</small><br>
+                                <span style="font-size:11px;">Smaak: ${zaad.genen.smaak}</span>
+                            </div>
+                            ${isKlaar ? `<div>
+                                <input type='text' class='lab-naam-input' id='${veldId}' placeholder='Geef rasnaam...' 
+                                    onfocus="actiefTypVeldId='${veldId}'; actiefTypVeldWaarde=this.value;"
+                                    oninput="actiefTypVeldWaarde=this.value;">
+                                <button class='lab-knop lab-knop-groen' style='width:100%;' onclick='plantZaadje(${zaad.id})'>🌱 Planten</button>
+                            </div>` : `⏳ Drogen (${zaad.droogTijd}s)`}
+                        `;
+                        zaadjesVeld.appendChild(item);
+                        
+                        // Herstel tekstwaarde
+                        let inp = document.getElementById(veldId); 
+                        if (inp && getypteTeksten[zaad.id] !== undefined) {
+                            inp.value = getypteTeksten[zaad.id];
+                        }
+                        
+                        // Als DIT het actieve typveld was, zet de cursor er dan meteen weer terug in!
+                        if (isKlaar && actiefTypVeldId === veldId && inp) {
+                            inp.focus();
+                        }
+                    });
+                }
+            }
+
+            let groteKasVeld = document.getElementById("grote-kas-veld");
+            if (groteKasVeld) {
+                groteKasVeld.innerHTML = "";
+                if (groteKweekKas.length === 0) groteKasVeld.innerHTML = "<p style='grid-column: 1/-1; text-align:center; padding:30px; font-weight:bold;'>De kweekkas is leeg.</p>";
+                
+                groteKweekKas.forEach(plant => {
+                    let visualEmoji = "🌳"; let visualScale = "scale(1.1)"; let statusLabel = "⏳ Groeit...";
+                    if (plant.heeftAardbei) {
+                        visualEmoji = plant.genen.emoji;
+                        statusLabel = heeftAutoPlukker ? "🤖 Robot plukt..." : "💥 RIJP! KLIK OM TE PLUKKEN";
+                        if (plant.genen.formaat && plant.genen.formaat.includes("Gigantisch")) visualScale = "scale(1.6)";
+                    }
+
+                    let kaart = document.createElement("div");
+                    kaart.className = "kas-kaart-modern";
+                    if(plant.heeftAardbei && !heeftAutoPlukker) kaart.style.borderColor = "#2ecc71";
+                    kaart.innerHTML = `
+                        <div class="plant-header"><span>PRODUCTIE</span><b style="color:#27ae60;">✨ ${plant.genen.zeldzaamheid}</b></div>
+                        <div style="font-size:16px; font-weight:bold; color:#27ae60;">${plant.naam}</div>
+                        <div class="kas-visual-box-modern" style="cursor:pointer;" onclick="plukVruchtGroteKas(${plant.id})">
+                            <div class="vrucht-render" style="transform: ${visualScale};">${visualEmoji}</div>
+                        </div>
+                        <div class="lab-status-box">
+                            <span style="font-weight:bold; display:block; text-align:center; margin-bottom:4px; color:#27ae60;">${statusLabel}</span>
+                            <span>🎨 <b>Kleur:</b> ${plant.genen.kleur}</span><br>
+                            <span>👅 <b>Smaak:</b> ${plant.genen.smaak}</span>
+                        </div>
+                        <button class="lab-knop lab-knop-rood" style="padding:4px; font-size:11px;" onclick="verwijderPlant(${plant.id}, 'grotekas')">🗑️ Sloop Plant</button>
+                    `;
+                    groteKasVeld.appendChild(kaart);
+                });
+            }
+
+            let voorraadVeld = document.getElementById("markt-voorraad-veld");
+            if (voorraadVeld) {
+                voorraadVeld.innerHTML = "";
+                doosjesVoorraad.forEach(doosje => {
+                    let kaart = document.createElement("div");
+                    kaart.className = "houten-kistje";
+                    kaart.innerHTML = `
+                        <div>
+                            <div style="font-size:35px;">${doosje.genen.emoji || "📦"}</div>
+                            <strong style="font-size:14px;">${doosje.naam}</strong>
+                        </div>
+                        <div class="kistje-label">
+                            🎨 <b>Kleur:</b> ${doosje.genen.kleur}<br>
+                            👅 <b>Smaak:</b> ${doosje.genen.smaak}<br>
+                            ✨ <small style="font-weight:bold; color:#a0522d;">${doosje.genen.zeldzaamheid}</small>
+                        </div>
+                        <div class="kistje-verkoop-knoppen" id="verkoop-aan-${doosje.id.toString().replace('.','')}"></div>
+                    `;
+                    voorraadVeld.appendChild(kaart);
+                });
+
+                doosjesVoorraad.forEach(doosje => {
+                    let safeId = `verkoop-aan-${doosje.id.toString().replace('.','')}`;
+                    let container = document.getElementById(safeId);
+                    if(container) {
+                        marktKlanten.forEach(klant => {
+                            let btn = document.createElement("button");
+                            let isMatch = (
+                                doosje.genen.smaak.includes(klant.eisen.eisch) || 
+                                klant.eisen.eisch.includes(doosje.genen.smaak) ||
+                                doosje.genen.zeldzaamheid.includes("Mutant") || 
+                                doosje.genen.zeldzaamheid.includes("Ambachtelijk") ||
+                                doosje.genen.zeldzaamheid.includes("Creatie")
+                            );
+                            
+                            if (isMatch) {
+                                btn.className = "kistje-knop kistje-knop-match"; 
+                                let dePrijs = klant.eisen.prijs;
+                                if(doosje.genen.zeldzaamheid.includes("Ambachtelijk")) dePrijs += 25;
+                                if(doosje.genen.zeldzaamheid.includes("Mutant") || doosje.genen.zeldzaamheid.includes("Creatie")) dePrijs += 30;
+                                btn.innerText = `💰 Aan ${klant.type} (+€${dePrijs.toFixed(2)})`;
+                            } else {
+                                btn.className = "kistje-knop kistje-knop-bied"; 
+                                btn.innerText = `👤 Bied aan ${klant.type}`;
+                            }
+                            btn.onclick = () => verkoopDoosje(doosje.id, klant.id);
+                            container.appendChild(btn);
+                        });
+                    }
+                });
+
+                let klantenVeld = document.getElementById("markt-klanten-veld");
+                if(klantenVeld) {
+                    klantenVeld.innerHTML = "";
+                    marktKlanten.forEach(klant => {
+                        let bubbel = document.createElement("div");
+                        bubbel.className = "klant-perkament";
+                        bubbel.innerHTML = `
+                            <div style="display:flex; align-items:center; gap: 10px;">
+                                <div style="font-size:24px;">👤</div>
+                                <div>
+                                    <strong style="color:#5c3d2e;">${klant.type}</strong><br>
+                                    <i style="font-size:12px; color:#7d5a44;">"${klant.text}"</i>
+                                </div>
+                            </div>
+                            <div style="text-align:right;">
+                                <span style="background:#e67e22; color:white; padding:2px 6px; border-radius:4px; font-size:11px; font-weight:bold;">Eist: ${klant.eisen.eisch}</span><br>
+                                <span style="color:#27ae60; font-weight:bold; font-size:15px; display:block; margin-top:3px;">€${klant.eisen.prijs.toFixed(2)}</span>
+                            </div>
+                        `;
+                        klantenVeld.appendChild(bubbel);
+                    });
+                }
+            }
+        }
+    </script>
+</body>
+</html>
